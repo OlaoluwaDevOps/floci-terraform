@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>olaetptech App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1 { color: #003366; }
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #003366;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .status-ok { color: green; font-weight: bold; }
+        .status-err { color: red; font-weight: bold; }
+        button {
+            padding: 10px 20px;
+            background: #003366;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover { background: #004499; }
+    </style>
+</head>
+<body>
+    <h1>🚀 olaetptech Infrastructure Demo</h1>
+
+    <div class="card">
+        <h3>Architecture</h3>
+        <p>Internet → ALB (Public Subnet) → ECS Fargate (Private Subnet)</p>
+        <p>Frontend (Nginx) + Backend (Node.js) deployed via Terraform on Floci</p>
+    </div>
+
+    <div class="card">
+        <h3>Backend Health</h3>
+        <p id="health-status">Checking...</p>
+        <button onclick="checkHealth()">Check Health</button>
+        <button onclick="loadData()">Load API Data</button>
+    </div>
+
+    <div class="card">
+        <h3>API Data from Backend</h3>
+        <div id="api-data">Click Load API Data above</div>
+    </div>
+
+    <script>
+        const BACKEND = 'http://localhost:5000';
+
+        async function checkHealth() {
+            try {
+                const res = await fetch(`${BACKEND}/health`);
+                const data = await res.json();
+                document.getElementById('health-status').innerHTML =
+                    `<span class="status-ok">✅ Backend is healthy! Uptime: ${Math.floor(data.uptime)}s</span>`;
+            } catch(e) {
+                document.getElementById('health-status').innerHTML =
+                    '<span class="status-err">❌ Backend not reachable</span>';
+            }
+        }
+
+        async function loadData() {
+            try {
+                const res = await fetch(`${BACKEND}/api/data`);
+                const json = await res.json();
+                document.getElementById('api-data').innerHTML =
+                    json.data.map(i =>
+                        `<p>📦 ${i.id}. ${i.name}</p>`
+                    ).join('');
+            } catch(e) {
+                document.getElementById('api-data').innerHTML =
+                    '<span class="status-err">Could not load data</span>';
+            }
+        }
+
+        checkHealth();
+    </script>
+</body>
+</html>
